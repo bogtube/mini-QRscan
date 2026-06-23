@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Min QR-Code Scanner (z.B. für sxhkd + dunst)
+# Abhängigkeiten: zbar (zbarcam), libnotify (notify-send), xclip, xdg-utils
+
+# --- Konfiguration ---
+TIMEOUT="15s"             # Dauer bis zum automatischen Abbruch
+NOTIFY_TITLE="QR-Scanner" # Titel der Desktop-Benachrichtigungen
+# ---------------------
+
+DEVICE=$(ls /dev/video* 2>/dev/null | head -n1)
+[[ -z "$DEVICE" ]] && notify-send "$NOTIFY_TITLE" "Keine Kamera gefunden." && exit 1
+
+notify-send "$NOTIFY_TITLE" "Suche QR-Code... ($TIMEOUT)"
+
+CODE=$(timeout "$TIMEOUT" zbarcam --raw "$DEVICE" 2>/dev/null | head -n1 || true)
+
+[[ -z "$CODE" ]] && notify-send "$NOTIFY_TITLE" "Kein QR-Code erkannt." && exit 0
+
+if [[ "$CODE" =~ ^https?:// ]] || [[ "$CODE" =~ ^[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/|$) ]]; then
+  [[ ! "$CODE" =~ ^https?:// ]] && CODE="https://$CODE"
+
+  notify-send "$NOTIFY_TITLE" "Öffne Link:\n$CODE"
+  xdg-open "$CODE" &>/dev/null &
+else
+  # Normaler Text -> ohne Zeilenumbruch (-n) ins Clipboard kopieren
+  echo -n "$CODE" | xclip -selection clipboard
+  notify-send "$NOTIFY_TITLE" "In Zwischenablage kopiert:\n$CODE"
+fi
