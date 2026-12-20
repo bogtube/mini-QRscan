@@ -1,6 +1,10 @@
 # mini-QRscan
 Minimalistischer QR-Scanner: Ein Tastendruck startet die Laptop-Kamera, erkennt den QR-Code und öffnet einen Link direkt im Browser. Normaler Text landet in der Zwischenablage.
 
+![Links der QR-Code, rechts die Meldungen: Suche läuft, dann wird der Link geöffnet](docs/scan.png)
+
+*Links der Code, rechts die echten Desktop-Meldungen des Skripts. Für das Bild kam der Code aus einer Datei statt aus der Kamera.*
+
 ## Abhängigkeiten
 Installiere folgende Pakete über deinen Package Manager:
 `zbar` `libnotify` `xclip` `xdg-utils`
